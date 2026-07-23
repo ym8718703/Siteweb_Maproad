@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DSA → Internship Grind Log</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#0B0E11;
+  --bg-raised:#12161B;
+  --bg-card:#161B21;
+  --line:#232A32;
+  --line-soft:#1B2128;
+  --text:#E7EBEE;
+  --text-dim:#8B96A1;
+  --text-faint:#5B6672;
+  --amber:#FFB454;
+  --amber-dim:#7A5A28;
+  --cyan:#7FDBFF;
+  --cyan-dim:#2E4F5C;
+  --red:#FF6B6B;
+  --green:#5FD98A;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;padding:0;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+
+/* ===== HEADER ===== */
+.head{margin-bottom:24px}
+.head-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--amber);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.head-eyebrow::before{content:'';width:6px;height:6px;background:var(--amber);border-radius:50%;display:inline-block;box-shadow:0 0 8px var(--amber)}
+h1{font-size:28px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.head-sub{color:var(--text-dim);font-size:14px}
+.head-sub strong{color:var(--text)}
+
+/* ===== GOAL BANNER ===== */
+.goal-banner{background:linear-gradient(135deg,rgba(255,180,84,.08),rgba(127,219,255,.04));border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0 26px;display:flex;gap:14px;align-items:flex-start}
+.goal-icon{font-family:var(--mono);font-size:18px;color:var(--amber);flex-shrink:0;margin-top:1px}
+.goal-text{font-size:14px;color:var(--text)}
+.goal-text b{color:var(--amber);font-weight:600}
+.goal-text .sub{color:var(--text-dim);font-size:13px;margin-top:4px}
+
+/* ===== STREAK / COMMIT GRAPH (signature element) ===== */
+.streak-card{background:var(--bg-card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:22px}
+.streak-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.streak-title{font-family:var(--mono);font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em}
+.streak-count{font-family:var(--mono);font-size:13px;color:var(--amber)}
+.streak-count b{font-size:20px;font-weight:700}
+.graph-scroll{overflow-x:auto;padding-bottom:4px}
+.graph{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);gap:3px;width:max-content}
+.cell{width:11px;height:11px;border-radius:2px;background:var(--line-soft);cursor:pointer;transition:transform .1s}
+.cell:hover{transform:scale(1.3)}
+.cell.done{background:var(--amber)}
+.cell.today{box-shadow:0 0 0 1.5px var(--cyan)}
+.cell.future{background:var(--bg-raised);cursor:default}
+.graph-legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--text-faint);font-family:var(--mono)}
+.graph-legend span{display:flex;align-items:center;gap:5px}
+.lg-dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.top-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:22px}
+.stat{background:var(--bg-card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat-n{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text)}
+.stat-l{font-size:11px;color:var(--text-dim);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px;font-size:11px;color:var(--text-dim);align-items:center}
+.legend-item{display:flex;align-items:center;gap:6px}
+.tag{font-family:var(--mono);font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;letter-spacing:.03em}
+.tag-new{background:rgba(127,219,255,.12);color:var(--cyan)}
+.tag-adv{background:rgba(255,180,84,.12);color:var(--amber)}
+.tag-intern{background:rgba(95,217,138,.12);color:var(--green)}
+
+/* ===== PHASE LIST ===== */
+.phase-list{display:flex;flex-direction:column;gap:8px}
+.phase{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg-card)}
+.phase-header{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;user-select:none}
+.phase-header:hover{background:var(--bg-raised)}
+.phase-num{font-family:var(--mono);width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;background:var(--bg-raised);color:var(--text-dim);border:1px solid var(--line)}
+.phase.current .phase-num{background:var(--amber);color:#1A1306;border-color:var(--amber)}
+.phase-meta{flex:1;min-width:0}
+.phase-title{font-size:15px;font-weight:600;color:var(--text)}
+.phase-sub{font-family:var(--mono);font-size:12px;color:var(--text-dim);margin-top:2px}
+.phase-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0}
+.badge{font-family:var(--mono);font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.b-days{background:var(--bg-raised);color:var(--cyan);border:1px solid var(--cyan-dim)}
+.b-probs{background:var(--bg-raised);color:var(--green);border:1px solid #1F4A30}
+.chevron{font-family:var(--mono);font-size:14px;color:var(--text-faint);transition:transform .2s;margin-left:2px}
+.phase-body{display:none;padding:4px 16px 16px}
+.phase-body.open{display:block}
+
+.topics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 12px}
+.topic-card{background:var(--bg-raised);border:1px solid var(--line-soft);border-radius:8px;padding:11px 13px}
+.topic-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.topic-items{font-size:12.5px;color:var(--text-dim);line-height:1.65}
+
+.intern-block{background:rgba(95,217,138,.06);border:1px solid #1F4A30;border-radius:8px;padding:11px 13px;margin-bottom:10px}
+.intern-block .topic-name{color:var(--green)}
+.intern-block .topic-items{color:#A8C9B5}
+
+.phase-footer{display:flex;gap:14px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line-soft);font-size:12.5px}
+.footer-stat{color:var(--text-dim)}
+.footer-stat strong{color:var(--text);font-weight:600}
+
+footer.note{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--text-faint);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <h1>DSA Freaking Roadmap</h1>
+    <div class="head-sub">Jun 16 – Sep 30, 2026 &nbsp;·&nbsp; <strong>107 days</strong> &nbsp;·&nbsp; 16 phases &nbsp;·&nbsp; no zero days</div>
+  </div>
+
+  <div class="top-stats">
+    <div class="stat"><div class="stat-n">16</div><div class="stat-l">weeks total</div></div>
+    <div class="stat"><div class="stat-n">~40h</div><div class="stat-l">per week</div></div>
+    <div class="stat"><div class="stat-n">1000</div><div class="stat-l">problems</div></div>
+    <div class="stat"><div class="stat-n">14</div><div class="stat-l">phases</div></div>
+    <div class="stat"><div class="stat-n">16</div><div class="stat-l">applications/wk*</div></div>
+    <div class="stat"><div class="stat-n">Sep 30</div><div class="stat-l">target date</div></div>
+  </div>
+
+  <div class="legend">
+    <span class="legend-item"><span class="tag tag-new">NEW</span> added this cycle</span>
+    <span class="legend-item"><span class="tag tag-adv">ADV</span> advanced / competitive</span>
+    <span class="legend-item"><span class="tag tag-intern">INTERN</span> internship-track action</span>
+    <span style="color:var(--text-faint)">Click any phase to expand</span>
+  </div>
+
+  <div class="phase-list" id="phaseList">
+
+    <!-- PHASE 0 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">0</div>
+        <div class="phase-meta">
+          <div class="phase-title">Warm-up & Foundations</div>
+          <div class="phase-sub">Jun 16 – Jun 22 · Week 1</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">7d</span><span class="badge b-probs">~50 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Arrays & Strings</div><div class="topic-items">Prefix sums · Difference arrays · Kadane's algorithm · Dutch National Flag</div></div>
+          <div class="topic-card"><div class="topic-name">Sorting deep dive</div><div class="topic-items">Merge sort · Quick sort · Counting sort · Radix sort · Tim sort internals</div></div>
+          <div class="topic-card"><div class="topic-name">Binary Search</div><div class="topic-items">Standard BS · Search on answer · Rotated array · First/last occurrence</div></div>
+          <div class="topic-card"><div class="topic-name">Complexity Analysis</div><div class="topic-items">Big-O, Θ, Ω · Amortized analysis · Space-time tradeoffs · Recurrence relations</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Week 1 internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Rebuild resume around projects + DSA proof points · Set up tracked spreadsheet for applications · Identify 30 target companies (tier them: dream / strong-fit / safety)</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>50</strong> problems (40E + 10M)</span>
+          <span class="footer-stat"><strong>Goal:</strong> Sharpen foundations at speed, not re-learn them</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 1 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">1</div>
+        <div class="phase-meta">
+          <div class="phase-title">Two Pointers, Sliding Window & Intervals</div>
+          <div class="phase-sub">Jun 23 – Jun 29 · Week 2</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">7d</span><span class="badge b-probs">~55 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Two Pointers</div><div class="topic-items">Opposite ends · Fast-slow pointers · 3Sum / 4Sum · Trapping rain water</div></div>
+          <div class="topic-card"><div class="topic-name">Sliding Window</div><div class="topic-items">Fixed size · Variable size · At-most-K patterns · Minimum window substring</div></div>
+          <div class="topic-card"><div class="topic-name">Intervals <span class="tag tag-new">NEW</span></div><div class="topic-items">Merge intervals · Insert interval · Meeting rooms I & II · Interval scheduling maximization</div></div>
+          <div class="topic-card"><div class="topic-name">Monotonic structures <span class="tag tag-new">NEW</span></div><div class="topic-items">Monotonic queue · Sliding window maximum · Jump game variants</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Week 2 internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Get resume reviewed (senior/mentor/campus cell) · Apply to 5 "safety tier" companies to test the resume · Start a LinkedIn/Naukri presence — recruiters source early for off-cycle/summer roles</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>55</strong> problems (15E + 30M + 10H)</span>
+          <span class="footer-stat"><strong>Pattern focus:</strong> "shrink/expand" thinking, interval merging</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 2 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">2</div>
+        <div class="phase-meta">
+          <div class="phase-title">Recursion, Backtracking & Divide and Conquer</div>
+          <div class="phase-sub">Jun 30 – Jul 9 · Weeks 3–4</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">10d</span><span class="badge b-probs">~65 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Recursion fundamentals</div><div class="topic-items">Recursion trees · Head vs tail recursion · Memoization intro · Call stack intuition</div></div>
+          <div class="topic-card"><div class="topic-name">Backtracking patterns</div><div class="topic-items">Subsets · Permutations · Combinations · N-Queens · Sudoku solver · Word search</div></div>
+          <div class="topic-card"><div class="topic-name">Pruning <span class="tag tag-new">NEW</span></div><div class="topic-items">Constraint propagation · Branch & bound · Pruning by value/index · Early termination tricks</div></div>
+          <div class="topic-card"><div class="topic-name">Divide & Conquer</div><div class="topic-items">Merge sort pattern · Quick select · Majority element · Closest pair of points · Skyline problem</div></div>
+          <div class="topic-card"><div class="topic-name">Recursion → Iteration <span class="tag tag-new">NEW</span></div><div class="topic-items">Convert recursive DFS to explicit stack · Tail-call elimination patterns · When recursion will TLE/MLE</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Weeks 3–4 internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Apply to 10 strong-fit companies · Start one OA/week on a timer (HackerRank/CodeSignal style, not just LeetCode untimed) · Draft 2 STAR-format project stories from your existing work</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>65</strong> problems (10E + 35M + 20H)</span>
+          <span class="footer-stat"><strong>Key habit:</strong> Draw the recursion tree before writing code every time</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 3 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">3</div>
+        <div class="phase-meta">
+          <div class="phase-title">Linked Lists, Stacks & Queues</div>
+          <div class="phase-sub">Jul 10 – Jul 16 · Week 5</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">7d</span><span class="badge b-probs">~50 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Linked List mastery</div><div class="topic-items">Reversal (iter + rec) · Cycle detection · Merge sorted lists · Clone with random ptr · Skip list intro</div></div>
+          <div class="topic-card"><div class="topic-name">Monotonic Stack</div><div class="topic-items">Next Greater Element I/II/III · Largest rect in histogram · Maximal rectangle · Daily temperatures</div></div>
+          <div class="topic-card"><div class="topic-name">Queue patterns</div><div class="topic-items">Sliding window max (deque) · Circular queue · Queue using stacks · BFS foundation</div></div>
+          <div class="topic-card"><div class="topic-name">Design problems <span class="tag tag-new">NEW</span></div><div class="topic-items">LRU Cache · LFU Cache · Min stack · Browser history · Design Deque</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Week 5 internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Apply to 5 dream-tier companies (referrals if possible — ask seniors/alumni) · First mock interview (peer or platform) focused purely on communication, not difficulty</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>50</strong> problems (10E + 28M + 12H)</span>
+          <span class="footer-stat"><strong>Focus:</strong> Design problems are asked frequently at FAANG</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 4 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">4</div>
+        <div class="phase-meta">
+          <div class="phase-title">Trees, BST & Heaps</div>
+          <div class="phase-sub">Jul 17 – Jul 30 · Weeks 6–7</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">14d</span><span class="badge b-probs">~70 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Binary Trees</div><div class="topic-items">All traversals (iter + rec) · LCA · Diameter · Path sum · Views · Serialization · Morris traversal</div></div>
+          <div class="topic-card"><div class="topic-name">BST deep dive</div><div class="topic-items">Insert/delete/validate · Kth smallest · BST to sorted list · Recover BST · Balanced BST construction</div></div>
+          <div class="topic-card"><div class="topic-name">Heaps & Priority Queue</div><div class="topic-items">Min/Max heap internals · Top-K patterns · Merge K lists · Median stream · Task scheduler</div></div>
+          <div class="topic-card"><div class="topic-name">AVL & Red-Black (theory) <span class="tag tag-adv">ADV</span></div><div class="topic-items">Rotation mechanics · Height balance invariant · B-trees intro · Self-balancing motivation</div></div>
+          <div class="topic-card"><div class="topic-name">Segment Tree intro <span class="tag tag-new">NEW</span></div><div class="topic-items">Range sum query · Point update · Lazy propagation concept · Build from array</div></div>
+          <div class="topic-card"><div class="topic-name">Tree DP preview <span class="tag tag-new">NEW</span></div><div class="topic-items">House Robber III · Binary tree cameras · Max path sum · Diameter with DP</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Weeks 6–7 internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Apply to 10 more companies (campus + off-campus portals) · Second mock interview, now timed and scored on a tree/BST problem · Update resume with one quantified project metric</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>70</strong> problems (10E + 40M + 20H)</span>
+          <span class="footer-stat"><strong>Milestone:</strong> After this phase you can solve ~60% of tree interview questions</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 5 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">5</div>
+        <div class="phase-meta">
+          <div class="phase-title">Graphs — Core to Advanced</div>
+          <div class="phase-sub">Jul 31 – Aug 13 · Weeks 8–9</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">14d</span><span class="badge b-probs">~75 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Graph traversals</div><div class="topic-items">BFS · DFS · Topological sort (Kahn + DFS) · Cycle detection · Connected components · Clone graph</div></div>
+          <div class="topic-card"><div class="topic-name">Shortest paths</div><div class="topic-items">Dijkstra · Bellman-Ford · SPFA · BFS on unweighted · Floyd-Warshall · Bidirectional BFS</div></div>
+          <div class="topic-card"><div class="topic-name">Union-Find (DSU)</div><div class="topic-items">Path compression · Union by rank · Accounts merge · Redundant connections · Dynamic connectivity</div></div>
+          <div class="topic-card"><div class="topic-name">MST & Network flow <span class="tag tag-new">NEW</span></div><div class="topic-items">Kruskal · Prim · Max flow intro (Ford-Fulkerson) · Min cut · Bipartite matching intro</div></div>
+          <div class="topic-card"><div class="topic-name">SCC & Bridges <span class="tag tag-adv">ADV</span></div><div class="topic-items">Tarjan's SCC · Kosaraju's algorithm · Articulation points · Bridge edges · 2-SAT intro</div></div>
+          <div class="topic-card"><div class="topic-name">Grid graphs <span class="tag tag-new">NEW</span></div><div class="topic-items">Islands (BFS/DFS/DSU) · 0-1 BFS · Multi-source BFS · A* intuition · Word ladder</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Weeks 8–9 internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Apply to 10 companies · If any OA results are in, schedule/prepare for interviews · Mock interview #3 on a graph problem, with explicit complexity justification practice</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>75</strong> problems (5E + 40M + 30H)</span>
+          <span class="footer-stat"><strong>Warning:</strong> Biggest phase. Don't rush — graph patterns appear in 25% of hard questions</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 6 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">6</div>
+        <div class="phase-meta">
+          <div class="phase-title">Dynamic Programming — Complete</div>
+          <div class="phase-sub">Aug 14 – Sep 3 · Weeks 10–12</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">21d</span><span class="badge b-probs">~90 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">DP foundations</div><div class="topic-items">Memoization vs tabulation · State definition · Recurrence · 1D DP: Fibonacci, climbing stairs, coin change, house robber</div></div>
+          <div class="topic-card"><div class="topic-name">Knapsack family</div><div class="topic-items">0/1 knapsack · Unbounded knapsack · Subset sum · Partition equal subset · Target sum</div></div>
+          <div class="topic-card"><div class="topic-name">Sequence DP</div><div class="topic-items">LCS · LIS (O(n log n)) · Edit distance · Wildcard/regex matching · Distinct subsequences</div></div>
+          <div class="topic-card"><div class="topic-name">2D & Matrix DP</div><div class="topic-items">Unique paths · Min path sum · Maximal square · Dungeon game · Cherry pickup</div></div>
+          <div class="topic-card"><div class="topic-name">Interval DP <span class="tag tag-new">NEW</span></div><div class="topic-items">Matrix chain multiplication · Burst balloons · Palindrome partitioning · Strange printer · Minimum cost tree</div></div>
+          <div class="topic-card"><div class="topic-name">Bitmask DP <span class="tag tag-adv">ADV</span></div><div class="topic-items">Travelling salesman · Assignment problem · Broken profile DP · State compression technique</div></div>
+          <div class="topic-card"><div class="topic-name">DP on Trees <span class="tag tag-new">NEW</span></div><div class="topic-items">Diameter · Max independent set on tree · Tree knapsack · Rerooting technique</div></div>
+          <div class="topic-card"><div class="topic-name">DP optimizations <span class="tag tag-adv">ADV</span></div><div class="topic-items">Divide & conquer DP · Convex hull trick · Monotone queue DP · Aliens trick intro</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Weeks 10–12 internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Apply to 15 companies across the cycle · Mock interview #4 and #5, now full 45-min format with a DP problem · Cold-message 5 alumni/engineers at target companies for referrals</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>90</strong> problems (5E + 45M + 40H)</span>
+          <span class="footer-stat"><strong>Key insight:</strong> Every DP problem is: define state → write recurrence → optimize space</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 7 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">7</div>
+        <div class="phase-meta">
+          <div class="phase-title">Advanced Data Structures</div>
+          <div class="phase-sub">Sep 4 – Sep 10 · Week 13</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">7d</span><span class="badge b-probs">~35 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Trie</div><div class="topic-items">Insert/search/prefix · Word dictionary · Auto-complete · XOR maximum · Replace words</div></div>
+          <div class="topic-card"><div class="topic-name">Segment Tree (full) <span class="tag tag-new">NEW</span></div><div class="topic-items">Range queries · Lazy propagation · Range update · Persistent segment tree intro · 2D segment tree</div></div>
+          <div class="topic-card"><div class="topic-name">Fenwick Tree (BIT) <span class="tag tag-new">NEW</span></div><div class="topic-items">Point update range sum · Range update point query · 2D BIT · Count inversions · Order statistics</div></div>
+          <div class="topic-card"><div class="topic-name">Sparse Table <span class="tag tag-adv">ADV</span></div><div class="topic-items">RMQ in O(1) · LCA via sparse table · Static range problems</div></div>
+          <div class="topic-card"><div class="topic-name">Sqrt decomposition <span class="tag tag-adv">ADV</span></div><div class="topic-items">Block decomposition · Mo's algorithm · Offline range queries</div></div>
+          <div class="topic-card"><div class="topic-name">Treap / Skip List <span class="tag tag-adv">ADV</span></div><div class="topic-items">Implicit treap · Order-statistics tree · Policy-based DS in C++ · PBDS tricks</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Week 13 internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Apply to 5 companies still open · Follow up on all pending applications from weeks 1–9 · Refresh resume bullets with anything new built this cycle</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>35</strong> problems (5E + 15M + 15H)</span>
+          <span class="footer-stat"><strong>Edge:</strong> Most candidates skip Segment Tree — you won't</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 8 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">8</div>
+        <div class="phase-meta">
+          <div class="phase-title">String Algorithms</div>
+          <div class="phase-sub">Sep 11 – Sep 14 · Week 14 (first half)</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">4d</span><span class="badge b-probs">~25 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">KMP algorithm</div><div class="topic-items">Failure function · Pattern matching in O(n+m) · Repeated string match · Shortest palindrome</div></div>
+          <div class="topic-card"><div class="topic-name">Rabin-Karp</div><div class="topic-items">Polynomial hashing · Rolling hash · Repeated DNA sequences · Longest duplicate substring</div></div>
+          <div class="topic-card"><div class="topic-name">Z-algorithm <span class="tag tag-adv">ADV</span></div><div class="topic-items">Z-array construction · Pattern matching · Minimum period · Concatenation with sentinel</div></div>
+          <div class="topic-card"><div class="topic-name">Suffix structures <span class="tag tag-adv">ADV</span></div><div class="topic-items">Suffix array (O(n log n)) · LCP array · Longest common substring · Suffix automaton concept</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Week 14 internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Mock interview #6 on a string problem · Re-scan job boards for any new openings posted this month — postings refresh constantly</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>25</strong> problems (5E + 10M + 10H)</span>
+          <span class="footer-stat"><strong>Why:</strong> String questions appear in ~15% of interviews. Most skip this. You don't.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 9 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">9</div>
+        <div class="phase-meta">
+          <div class="phase-title">Math, Number Theory & Bit Manipulation</div>
+          <div class="phase-sub">Sep 15 – Sep 18 · Week 14 (second half)</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">4d</span><span class="badge b-probs">~30 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Number Theory</div><div class="topic-items">GCD/LCM (Euclidean) · Sieve of Eratosthenes · Prime factorization · Modular arithmetic · Fast exponentiation</div></div>
+          <div class="topic-card"><div class="topic-name">Combinatorics</div><div class="topic-items">nCr with mod · Pascal's triangle · Inclusion-exclusion · Catalan numbers · Pigeonhole principle</div></div>
+          <div class="topic-card"><div class="topic-name">Bit Manipulation</div><div class="topic-items">XOR tricks · Bit masking · Count bits · Power of 2 checks · Single number I/II/III · Subsets via bits</div></div>
+          <div class="topic-card"><div class="topic-name">Geometry basics <span class="tag tag-adv">ADV</span></div><div class="topic-items">Cross product · Convex hull (Graham scan) · Line intersection · Rectangle overlap</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Prep fast-exponentiation / bit-trick talking points for interviews (these come up as warm-up questions) · Lock interview slots for any companies that have responded</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>30</strong> problems (10E + 15M + 5H)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 10 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">10</div>
+        <div class="phase-meta">
+          <div class="phase-title">Greedy Algorithms — Complete</div>
+          <div class="phase-sub">Sep 19 – Sep 20 · Week 15 (first 2 days)</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">2d</span><span class="badge b-probs">~20 probs</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Classic greedy</div><div class="topic-items">Activity selection · Job scheduling · Fractional knapsack · Gas station · Jump game I/II</div></div>
+          <div class="topic-card"><div class="topic-name">Interval greedy</div><div class="topic-items">Minimum platforms · Non-overlapping intervals · Meeting rooms · Balloon burst</div></div>
+          <div class="topic-card"><div class="topic-name">Greedy + DS</div><div class="topic-items">Huffman coding · Task scheduler · Reorganize string · Hand of straights · IPO problem</div></div>
+          <div class="topic-card"><div class="topic-name">Proof thinking <span class="tag tag-new">NEW</span></div><div class="topic-items">Exchange argument · Greedy stays ahead · When greedy fails → DP · Identifying exchange property</div></div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>20</strong> problems (5E + 10M + 5H)</span>
+          <span class="footer-stat"><strong>Key skill:</strong> Proving your greedy is correct — interviewers ask "why greedy works here?"</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 11 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">11</div>
+        <div class="phase-meta">
+          <div class="phase-title">System Design for Coding Interviews</div>
+          <div class="phase-sub">Sep 21 · 1 day</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">1d</span><span class="badge b-probs">theory</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">DS in real systems</div><div class="topic-items">Hash maps in databases · B-trees in file systems · Heaps in OS schedulers · Tries in search engines</div></div>
+          <div class="topic-card"><div class="topic-name">Algorithmic systems</div><div class="topic-items">Consistent hashing · Bloom filters · HyperLogLog · Count-min sketch · Skip lists in Redis</div></div>
+          <div class="topic-card"><div class="topic-name">OOP + DS design</div><div class="topic-items">Design Twitter feed · Design file system · Design search autocomplete · Design rate limiter</div></div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>Goal:</strong> Connect every DS to a real-world use case — interviewers love this</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 12 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">12</div>
+        <div class="phase-meta">
+          <div class="phase-title">Mock Interview Sprint & Company-Tagged Patterns <span class="tag tag-intern" style="vertical-align:middle">INTERN</span></div>
+          <div class="phase-sub">Sep 22 – Sep 26 · Week 16 (first 5 days)</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">5d</span><span class="badge b-probs">interview-ready</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Full mock interviews</div><div class="topic-items">2 full timed mocks per day · 45-min format · Think-aloud practice · Edge case discipline</div></div>
+          <div class="topic-card"><div class="topic-name">Pattern cheatsheet review</div><div class="topic-items">Flashcard every pattern · Identify pattern from problem statement in &lt;2 min · Speed recognition drills</div></div>
+          <div class="topic-card"><div class="topic-name">Revision by company tag</div><div class="topic-items">Top targets' most-asked 50 each · Microsoft/Amazon/Google/Meta-style sets · Focus on repeat patterns across your tier list</div></div>
+          <div class="topic-card"><div class="topic-name">Game theory & advanced patterns <span class="tag tag-adv">ADV</span></div><div class="topic-items">Nim game · Sprague-Grundy · Bipartite matching · Digit DP — sprinkle one per session, don't block dedicated time</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Internship action <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Final round prep for any company past the OA stage · Schedule informational chats with 2 current interns at target companies if possible</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>Goal:</strong> Walk into any interview and recognize the pattern within 3 minutes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 13 -->
+    <div class="phase">
+      <div class="phase-header" onclick="tog(this)">
+        <div class="phase-num">13</div>
+        <div class="phase-meta">
+          <div class="phase-title">Final Polish & Application Blitz <span class="tag tag-intern" style="vertical-align:middle">INTERN</span></div>
+          <div class="phase-sub">Sep 27 – Sep 30 · Week 16 (final 4 days)</div>
+        </div>
+        <div class="phase-badges"><span class="badge b-days">4d</span><span class="badge b-probs">interview-ready</span></div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="phase-body">
+        <div class="topics-grid">
+          <div class="topic-card"><div class="topic-name">Weak-spot triage</div><div class="topic-items">Re-attempt every problem you previously struggled on · Re-derive (not re-read) the hardest 10 solutions from memory</div></div>
+          <div class="topic-card"><div class="topic-name">Behavioral prep</div><div class="topic-items">STAR-format answers · 5 strong project stories · Complexity justification practice · "Why this company"</div></div>
+          <div class="topic-card"><div class="topic-name">Negotiation & logistics <span class="tag tag-new">NEW</span></div><div class="topic-items">Stipend/offer basics · How to handle multiple offers · Internship-to-full-time conversion questions to ask</div></div>
+        </div>
+        <div class="intern-block">
+          <div class="topic-name">Final internship push <span class="tag tag-intern">INTERN</span></div>
+          <div class="topic-items">Last wave of applications to anything still open · Send thank-you / follow-up notes to every interviewer this cycle · Reflect: what worked, what to change for next cycle if needed</div>
+        </div>
+        <div class="phase-footer">
+          <span class="footer-stat"><strong>Goal:</strong> Walk in interview-ready and application-complete on Sep 30</span>
+          <span class="footer-stat"><strong>Total problems by Sep 30:</strong> 600+</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="note">grind log · jun 16 → sep 30 2026 · 107 days, zero excuses</footer>
+</div>
+
+<script>
+function tog(header){
+  const body = header.nextElementSibling;
+  const ch = header.querySelector('.chevron');
+  const open = body.classList.toggle('open');
+  ch.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+// ===== Streak / commit graph =====
+const START = new Date(2026,5,16); // Jun 16 2026
+const END = new Date(2026,8,30);   // Sep 30 2026
+const TODAY_OVERRIDE = null; // set to a Date for testing; null uses real "today"
+const STORAGE_KEY = 'dsa_streak_log_v1';
+
+function todayDate(){
+  if(TODAY_OVERRIDE) return TODAY_OVERRIDE;
+  const t = new Date();
+  t.setHours(0,0,0,0);
+  return t;
+}
+function fmtKey(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function loadLog(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+function saveLog(log){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(log)); }catch(e){}
+}
+
+let log = loadLog();
+const today = todayDate();
+
+function buildGraph(){
+  const graph = document.getElementById('graph');
+  graph.innerHTML = '';
+  // pad start to begin on a Sunday-aligned grid for clean columns
+  const days = [];
+  let d = new Date(START);
+  while(d <= END){
+    days.push(new Date(d));
+    d.setDate(d.getDate()+1);
+  }
+  // leading blanks so first column aligns to weekday
+  const leadBlanks = START.getDay();
+  for(let i=0;i<leadBlanks;i++){
+    const blank = document.createElement('div');
+    blank.style.visibility='hidden';
+    blank.className='cell';
+    graph.appendChild(blank);
+  }
+  days.forEach(day=>{
+    const key = fmtKey(day);
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.title = key;
+    if(day > today){
+      cell.classList.add('future');
+    } else {
+      if(log[key]) cell.classList.add('done');
+      if(fmtKey(day)===fmtKey(today)) cell.classList.add('today');
+      cell.addEventListener('click', ()=>{
+        if(day>today) return;
+        if(log[key]) delete log[key];
+        else log[key] = true;
+        saveLog(log);
+        buildGraph();
+        updateStreak();
+      });
+    }
+    graph.appendChild(cell);
+  });
+}
+
+function updateStreak(){
+  let streak = 0;
+  let cur = new Date(today);
+  while(cur >= START){
+    const key = fmtKey(cur);
+    if(log[key]){
+      streak++;
+      cur.setDate(cur.getDate()-1);
+    } else {
+      break;
+    }
+  }
+  document.getElementById('streakNum').textContent = streak;
+}
+
+buildGraph();
+updateStreak();
+</script>
+</body>
+</html>
